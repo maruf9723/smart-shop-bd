@@ -1,25 +1,215 @@
 <!doctype html>
 <html lang="bn">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Smart Shop POS Online</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Smart Gadget Gallery — POS & Inventory</title>
+<link rel="preconnect" href="https://googleapis.com">
+<link href="https://googleapis.com" rel="stylesheet">
+<script src="https://jsdelivr.net"></script>
+<script src="https://unpkg.com" type="text/javascript"></script>
 <style>
-:root{--bg:#f3f4f6;--panel:#fff;--ink:#111827;--muted:#6b7280;--line:#e5e7eb;--accent:#4f46e5;--green:#059669;--red:#dc2626}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:'Hind Siliguri',sans-serif}button,input{font:inherit}button{cursor:pointer}.wrap{max-width:1250px;margin:auto;padding:18px}.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:var(--panel);padding:15px 20px;border-radius:13px;margin-bottom:18px}.tabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:16px}.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:8px 13px;border-radius:8px}.primary{background:var(--accent);color:white;border-color:var(--accent)}.danger{background:var(--red);color:white}.card{background:var(--panel);border:1px solid var(--line);padding:17px;border-radius:12px;margin-bottom:15px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}.stat{font-size:25px;font-weight:700}.muted{color:var(--muted)}input{padding:10px;border:1px solid var(--line);border-radius:8px;background:white;color:#111827;width:100%;margin:4px 0 10px}.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:600px}td,th{text-align:left;padding:9px;border-bottom:1px solid var(--line)}th{color:var(--muted)}.hidden{display:none!important}.msg{padding:10px;border-radius:8px;background:#eef2ff;margin:10px 0}.error{background:#fee2e2;color:#991b1b}.success{background:#d1fae5;color:#065f46}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.section{display:none}.section.active{display:block}.right{margin-left:auto}@media(max-width:650px){.wrap{padding:10px}.top{padding:12px}}
-</style></head>
-<body><main class="wrap">
-<header class="top"><div><h2 style="margin:0">Smart Shop POS</h2><small class="muted">Online Point of Sale & Inventory</small></div><div id="userbar" class="hidden row"><span id="useremail"></span><button class="btn" id="logout">Logout</button></div></header>
-<div id="configNotice" class="msg">প্রথমে config.js ফাইলে Supabase URL ও anon key বসান।</div>
-<section id="auth" class="card"><h3>Login</h3><label>Email</label><input id="email" type="email" autocomplete="username" placeholder="আপনার ইমেইল"><label>Password</label><input id="password" type="password" autocomplete="current-password" placeholder="পাসওয়ার্ড"><button class="btn primary" id="login">Login করুন</button><div id="authMsg" class="msg hidden"></div><p class="muted">নতুন কর্মীর অ্যাকাউন্ট Supabase Dashboard থেকে Admin তৈরি করবেন।</p></section>
-<div id="app" class="hidden">
-<nav class="tabs"><button class="btn primary" data-tab="dashboard">ড্যাশবোর্ড</button><button class="btn" data-tab="products">পণ্য ও স্টক</button><button class="btn" data-tab="sales">নতুন বিক্রয়</button><button class="btn" data-tab="history">বিক্রয় ইতিহাস</button><button class="btn" data-tab="expenses">খরচ</button></nav>
-<section id="dashboard" class="section active"><div class="grid"><div class="card">মোট পণ্য<div class="stat" id="statProducts">০</div></div><div class="card">স্টকে ইউনিট<div class="stat" id="statStock">০</div></div><div class="card">মোট বিক্রয়<div class="stat" id="statSales">৳০</div></div><div class="card">মোট বাকি<div class="stat" id="statDue">৳০</div></div></div><div class="card"><h3>কম স্টক</h3><div id="lowStock"></div></div></section>
-<section id="products" class="section"><div class="card"><h3>পণ্য যোগ করুন</h3><form id="productForm"><div class="form"><input id="pname" placeholder="পণ্যের নাম" required><input id="psku" placeholder="SKU / Barcode"><input id="pcost" type="number" min="0" step=".01" placeholder="ক্রয় মূল্য" required><input id="pprice" type="number" min="0" step=".01" placeholder="বিক্রয় মূল্য" required><input id="pqty" type="number" min="0" step="1" placeholder="স্টক" required></div><button class="btn primary">পণ্য সংরক্ষণ</button></form></div><div class="card"><input id="productSearch" placeholder="পণ্য খুঁজুন"><div class="tablewrap"><table><thead><tr><th>নাম</th><th>SKU</th><th>ক্রয়</th><th>বিক্রয়</th><th>স্টক</th><th></th></tr></thead><tbody id="productRows"></tbody></table></div></div></section>
-<section id="sales" class="section"><div class="grid"><div class="card"><h3>পণ্য নির্বাচন</h3><input id="saleSearch" placeholder="পণ্য খুঁজুন"><div id="saleProducts"></div></div><div class="card"><h3>কার্ট</h3><div id="cart">কার্ট খালি</div><label>কাস্টমারের নাম</label><input id="customer" placeholder="Walk-in customer"><label>পরিশোধ (৳)</label><input id="paid" type="number" min="0" value="0"><h3 id="saleTotal">সর্বমোট: ৳০</h3><button class="btn primary" id="checkout">বিক্রয় সম্পন্ন</button></div></div></section>
-<section id="history" class="section"><div class="card"><h3>বিক্রয় ইতিহাস</h3><div class="tablewrap"><table><thead><tr><th>তারিখ</th><th>কাস্টমার</th><th>মোট</th><th>পরিশোধ</th><th>বাকি</th></tr></thead><tbody id="saleRows"></tbody></table></div></div></section>
-<section id="expenses" class="section"><div class="card"><h3>খরচ যোগ করুন</h3><form id="expenseForm" class="form"><input id="expenseTitle" placeholder="খরচের বিবরণ" required><input id="expenseAmount" type="number" min=".01" step=".01" placeholder="টাকা" required><button class="btn primary">সংরক্ষণ</button></form><div id="expenseRows"></div></div></section>
-<div id="appMsg" class="msg hidden"></div></div></main>
-<script src="./config.js"></script><script src="./app.js"></script></body></html>
+:root {
+  --bg: #f1f5f9;
+  --panel: #ffffff;
+  --panel-alt: #f8fafc;
+  --ink: #0f172a;
+  --muted: #64748b;
+  --line: #e2e8f0;
+  --accent: #4f46e5;
+  --accent-soft: #eef2ff;
+  --green: #059669;
+  --red: #dc2626;
+  --amber: #d97706;
+  --input-bg: #ffffff;
+  --shadow: 0 4px 14px -2px rgba(15, 23, 42, 0.07);
+}
+[data-theme="dark"] {
+  --bg: #0b1120;
+  --panel: #1e293b;
+  --panel-alt: #0f172a;
+  --ink: #f8fafc;
+  --muted: #94a3b8;
+  --line: #334155;
+  --accent: #6366f1;
+  --accent-soft: rgba(99, 102, 241, 0.16);
+  --green: #10b981;
+  --red: #ef4444;
+  --amber: #f59e0b;
+  --input-bg: #0f172a;
+  --shadow: 0 4px 18px -2px rgba(0, 0, 0, 0.5);
+}
+* { box-sizing: border-box; transition: background-color 0.2s, border-color 0.2s; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: 'Hind Siliguri', sans-serif; }
+button, input, select { font: inherit; }
+button { cursor: pointer; }
+.wrap { max-width: 1280px; margin: auto; padding: 18px; }
+
+/* Header */
+.top {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+  background: var(--panel); padding: 15px 22px; border-radius: 16px; border: 1px solid var(--line);
+  box-shadow: var(--shadow); margin-bottom: 18px;
+}
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand-badge {
+  width: 44px; height: 44px; border-radius: 12px;
+  background: linear-gradient(135deg, #4f46e5, #06b6d4); color: #fff;
+  display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 20px;
+}
+.header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+/* Tabs & Buttons */
+.tabs {
+  display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px;
+  background: var(--panel); padding: 8px; border-radius: 14px; border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+}
+.btn {
+  border: 1px solid var(--line); background: var(--panel); color: var(--ink);
+  padding: 8px 14px; border-radius: 10px; font-weight: 500;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+}
+.btn:hover { background: var(--accent-soft); border-color: var(--accent); }
+.primary { background: linear-gradient(135deg, var(--accent), #2563eb); color: #fff !important; border: none; font-weight: 600; }
+.success-btn { background: var(--green); color: #fff !important; border: none; font-weight: 600; }
+.danger { background: var(--red); color: #fff !important; border: none; }
+
+/* Cards & Stats */
+.card {
+  background: var(--panel); border: 1px solid var(--line); padding: 20px;
+  border-radius: 16px; margin-bottom: 16px; box-shadow: var(--shadow);
+}
+.card h3 { margin-top: 0; margin-bottom: 14px; font-size: 18px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+.stat-card { border-left: 5px solid var(--accent); }
+.stat-card.c1 { border-left-color: #6366f1; }
+.stat-card.c2 { border-left-color: #0ea5e9; }
+.stat-card.c3 { border-left-color: #10b981; }
+.stat-card.c4 { border-left-color: #f59e0b; }
+.stat-card.c5 { border-left-color: #8b5cf6; }
+.stat { font-size: 26px; font-weight: 700; margin-top: 4px; }
+.muted { color: var(--muted); }
+
+/* Inputs & Password Eye */
+input, select {
+  padding: 10px 13px; border: 1px solid var(--line); border-radius: 10px;
+  background: var(--input-bg); color: var(--ink); width: 100%; margin: 4px 0 11px; outline: none;
+}
+input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.pw-wrap { position: relative; }
+.pw-wrap input { padding-right: 42px; }
+.pw-toggle {
+  position: absolute; right: 10px; top: 50%; transform: translateY(-58%);
+  background: transparent; border: none; color: var(--muted); padding: 4px;
+}
+#auth { max-width: 430px; margin: 30px auto; padding: 26px; }
+.form { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+
+/* Tables */
+.tablewrap { overflow: auto; }
+table { width: 100%; border-collapse: collapse; min-width: 650px; }
+td, th { text-align: left; padding: 11px 10px; border-bottom: 1px solid var(--line); }
+th { color: var(--muted); background: var(--panel-alt); font-weight: 600; }
+tr:hover td { background: var(--accent-soft); }
+
+.hidden { display: none !important; }
+.msg { padding: 11px 14px; border-radius: 10px; background: var(--accent-soft); color: var(--accent); margin: 10px 0; }
+.error { background: rgba(220,38,38,0.14); color: #ef4444; }
+.success { background: rgba(16,185,129,0.14); color: #10b981; }
+.row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.section { display: none; }
+.section.active { display: block; }
+
+/* Scanner & Invoice Modal */
+.modal {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 999;
+  display: flex; align-items: center; justify-content: center; padding: 15px;
+}
+.modal-box {
+  background: var(--panel); color: var(--ink); width: 100%; max-width: 650px;
+  border-radius: 16px; padding: 22px; max-height: 90vh; overflow: auto;
+}
+.invoice-paper { background: #fff; color: #111; padding: 25px; border-radius: 10px; border: 1px solid #ddd; }
+.invoice-paper table { min-width: 100%; }
+.invoice-paper th { background: #f3f4f6; color: #111; }
+
+@media print {
+  body * { visibility: hidden; }
+  #invoiceModal, #invoiceModal * { visibility: visible; }
+  #invoiceModal { position: absolute; left: 0; top: 0; width: 100%; background: #fff; padding: 0; }
+  .no-print { display: none !important; }
+}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="brand-badge">SG</div>
+      <div>
+        <h2 style="margin:0; font-size:21px;">Smart Gadget Gallery</h2>
+        <small class="muted" data-i18n="subtitle">Online POS, Stock & Profit Management</small>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="btn" id="langToggle">🌐 EN</button>
+      <button type="button" class="btn" id="themeToggle">🌙 Dark</button>
+      <div id="userbar" class="hidden row">
+        <span id="useremail" style="font-weight:500;"></span>
+        <button class="btn danger" id="logout">Logout</button>
+      </div>
+    </div>
+  </header>
+
+  <div id="configNotice" class="msg hidden">প্রথমে config.js ফাইলে Supabase URL ও anon key বসান।</div>
+
+  <section id="auth" class="card">
+    <h3 style="text-align:center; font-size:22px;" data-i18n="loginTitle">🔐 অ্যাকাউন্ট লগইন</h3>
+    <label>Email</label>
+    <input id="email" type="email" autocomplete="username" placeholder="আপনার ইমেইল দিন">
+    <label>Password</label>
+    <div class="pw-wrap">
+      <input id="password" type="password" autocomplete="current-password" placeholder="আপনার পাসওয়ার্ড দিন">
+      <button type="button" class="pw-toggle" id="togglePw" title="পাসওয়ার্ড দেখুন / লুকান">👁️</button>
+    </div>
+    <button class="btn primary" id="login" style="width:100%; padding:11px;" data-i18n="loginBtn">Login করুন</button>
+    <div id="authMsg" class="msg hidden"></div>
+  </section>
+
+  <div id="app" class="hidden">
+    <nav class="tabs">
+      <button class="btn primary" data-tab="dashboard" data-i18n="tabDash">📊 ড্যাশবোর্ড</button>
+      <button class="btn" data-tab="products" data-i18n="tabProd">📦 পণ্য ও স্টক</button>
+      <button class="btn" data-tab="sales" data-i18n="tabSale">🛒 নতুন বিক্রয়</button>
+      <button class="btn" data-tab="history" data-i18n="tabHist">🧾 বিক্রয় ও ইনভয়েস</button>
+      <button class="btn" data-tab="expenses" data-i18n="tabExp">💸 খরচ ও লাভ</button>
+    </nav>
+
+    <section id="dashboard" class="section active">
+      <div class="grid">
+        <div class="card stat-card c1"><div class="muted" data-i18n="totProd">মোট পণ্য</div><div class="stat" id="statProducts">০</div></div>
+        <div class="card stat-card c2"><div class="muted" data-i18n="totStock">স্টকে ইউনিট</div><div class="stat" id="statStock">০</div></div>
+        <div class="card stat-card c3"><div class="muted" data-i18n="totSale">মোট বিক্রয়</div><div class="stat" id="statSales">৳০</div></div>
+        <div class="card stat-card c5"><div class="muted" data-i18n="netProfit">নিট লাভ (লাভ - খরচ)</div><div class="stat" id="statProfit" style="color:#8b5cf6;">৳০</div></div>
+        <div class="card stat-card c4"><div class="muted" data-i18n="totDue">মোট বাকি</div><div class="stat" id="statDue" style="color:#f59e0b;">৳০</div></div>
+      </div>
+      <div class="card">
+        <h3 data-i18n="lowStockTitle">⚠️ কম স্টক সতর্কতা (৫টির নিচে)</h3>
+        <div id="lowStock"></div>
+      </div>
+    </section>
+
+    <section id="products" class="section">
+      <div class="card">
+        <div class="row" style="justify-content:space-between; margin-bottom:10px;">
+          <h3 style="margin:0;" data-i18n="addProdTitle">➕ নতুন পণ্য যোগ করুন</h3>
+          <button type="button" class="btn" onclick="openScanner('psku')">📷 বারকোড স্ক্যান</button>
+        </div>
+        <form id="productForm">
+          <div class="form">
+            <input id="pname" placeholder="পণ্যের নাম (যেমন: AirPods Pro)" required>
+            <input id="psku" placeholder="SKU / Barcode">
+            <input id="pwarranty" placeholder="ওয়ারেন্টি (যেমন: 6 Months)">
+            <input id="pcost" type="number" min="0" step=".01" placeholder="ক্রয় মূল্য (৳)" required>
+            <input id="pprice" type="number" min="0" step=".01" placeholder="বিক্রয় মূল্য (৳)" required>
