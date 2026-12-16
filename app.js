@@ -269,3 +269,119 @@ function renderCart() {
   let total = 0;
   $('cart').innerHTML = state.cart.map((c, i) => {
     total += c.price * c.qty;
+return <div class="row" style="justify-content:space-between; padding:6px 0; border-bottom:1px solid var(--line);"> <div><b>${c.name}</b><br><small>${fmt(c.price)} × ${c.qty}</small></div> <div class="row"> <button type="button" class="btn" style="padding:2px 8px;" onclick="changeQty(${i},-1)">-</button> <b>${c.qty}</b> <button type="button" class="btn" style="padding:2px 8px;" onclick="changeQty(${i},1)">+</button> </div> </div>;
+}).join('');
+$('saleTotal').textContent = 'সর্বমোট: ' + fmt(total);
+$('paid').value = total;
+}
+window.changeQty = (i, d) => {
+const item = state.cart[i];
+const prod = state.products.find(p => p.id === item.id);
+item.qty += d;
+if (item.qty <= 0) state.cart.splice(i, 1);
+else if (prod && item.qty > prod.stock) item.qty = prod.stock;
+renderCart();
+};
+$('checkout').onclick = async () => {
+if (!state.cart.length) return showMsg($('appMsg'), 'কার্টে অন্তত একটি পণ্য যোগ করুন!', true);
+const total = state.cart.reduce((a, b) => a + b.price * b.qty, 0);
+const paid = Number($('paid').value || 0);
+const cname = $('customer').value.trim() || 'Walk-in Customer';
+const cphone = $('customerPhone').value.trim();
+const fullCustomer = cphone ? ${cname} (${cphone}) : cname;
+const saleData = {
+shop_id: state.profile.shop_id,
+customer_name: fullCustomer,
+total,
+paid,
+items: state.cart
+};
+const { data, error } = await client.from('sales').insert(saleData).select().single();
+if (error) return showMsg($('appMsg'), error.message, true);
+for (const item of state.cart) {
+const prod = state.products.find(p => p.id === item.id);
+if (prod) {
+await client.from('products').update({ stock: Math.max(0, prod.stock - item.qty) }).eq('id', prod.id);
+}
+}
+state.cart = [];
+$('customer').value = '';
+$('customerPhone').value = '';
+renderCart();
+await loadAll();
+showInvoice(data || saleData);
+};
+// History & Invoice Print
+function renderHistory() {
+$('saleRows').innerHTML = state.sales.map((s, idx) => {
+const due = Math.max(0, Number(s.total) - Number(s.paid));
+return `
+${new Date(s.created_at).toLocaleDateString('bn-BD')}
+${s.customer_name || 'Walk-in'}
+${fmt(s.total)}
+${fmt(s.paid)}
+${fmt(due)}
+🖨️ ইনভয়েস
+`;
+}).join('');
+}
+window.viewInvoiceByIndex = (idx) => showInvoice(state.sales[idx]);
+function showInvoice(sale) {
+const due = Math.max(0, Number(sale.total) - Number(sale.paid));
+const items = Array.isArray(sale.items) ? sale.items : [];
+$('invoiceContent').innerHTML = `
+
+Smart Shop BD
+মোবাইল: 01987046529 | ইমেইল: mdmarufuli226@gmail.com
+Cash Memo / Customer Invoice
+
+
+কাস্টমার: ${sale.customer_name || 'Walk-in Customer'}
+তারিখ: ${new Date(sale.created_at || Date.now()).toLocaleString('bn-BD')}
+${items.map(it => `
+</tr>`).join('')}
+
+পণ্যের বিবরণ ও ওয়ারেন্টি	দর	পরিমাণ	মোট
+\({it.name} <small>\){it.sku || ''}	${fmt(it.price)}	${it.qty}	${fmt(it.price * it.qty)}
+
+সর্বমোট বিল: ${fmt(sale.total)}
+পরিশোধ: ${fmt(sale.paid)}
+বাকি (Due): ${fmt(due)}
+ধন্যবাদ! আবার আসবেন — Smart Shop BD
+`;
+$('invoiceModal').classList.remove('hidden');
+}
+// Expenses
+$('expenseForm').onsubmit = async (e) => {
+e.preventDefault();
+const payload = {
+shop_id: state.profile.shop_id,
+title: $('expenseTitle').value.trim(),
+amount: Number($('expenseAmount').value)
+};
+const { error } = await client.from('expenses').insert(payload);
+if (error) return showMsg($('appMsg'), error.message, true);
+e.target.reset();
+loadAll();
+};
+function renderExpenses() {
+$('expenseRows').innerHTML = state.expenses.map(ex => <div class="row" style="justify-content:space-between; padding:8px; border-bottom:1px solid var(--line);"> <span>${ex.title} <small class="muted">(${new Date(ex.created_at).toLocaleDateString('bn-BD')})</small></span> <b style="color:var(--red);">${fmt(ex.amount)}</b> </div>).join('');
+}
+// Camera Barcode Scanner
+window.openScanner = (targetInputId) => {
+$('scannerModal').classList.remove('hidden');
+html5QrCode = new Html5Qrcode("reader");
+html5QrCode.start({ facingMode: "environment" }, { fps: 10, qrbox: 250 }, (decodedText) => {
+$(targetInputId).value = decodedText;
+$(targetInputId).dispatchEvent(new Event('input'));
+closeScanner();
+}).catch(() => {});
+};
+window.closeScanner = () => {
+if (html5QrCode) {
+html5QrCode.stop().catch(() => {});
+html5QrCode = null;
+}
+$('scannerModal').classList.add('hidden');
+};
+init();
