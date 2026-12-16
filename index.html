@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Smart Gadget Gallery — POS & Inventory</title>
+<title>Smart Shop BD — POS & Inventory</title>
 <link rel="preconnect" href="https://googleapis.com">
 <link href="https://googleapis.com" rel="stylesheet">
 <script src="https://jsdelivr.net"></script>
-<script src="https://unpkg.com" type="text/javascript"></script>
+<script src="https://unpkg.com"></script>
 <style>
 :root {
   --bg: #f1f5f9;
@@ -20,7 +20,6 @@
   --accent-soft: #eef2ff;
   --green: #059669;
   --red: #dc2626;
-  --amber: #d97706;
   --input-bg: #ffffff;
   --shadow: 0 4px 14px -2px rgba(15, 23, 42, 0.07);
 }
@@ -35,17 +34,15 @@
   --accent-soft: rgba(99, 102, 241, 0.16);
   --green: #10b981;
   --red: #ef4444;
-  --amber: #f59e0b;
   --input-bg: #0f172a;
   --shadow: 0 4px 18px -2px rgba(0, 0, 0, 0.5);
 }
 * { box-sizing: border-box; transition: background-color 0.2s, border-color 0.2s; }
 body { margin: 0; background: var(--bg); color: var(--ink); font-family: 'Hind Siliguri', sans-serif; }
-button, input, select { font: inherit; }
+button, input { font: inherit; }
 button { cursor: pointer; }
 .wrap { max-width: 1280px; margin: auto; padding: 18px; }
 
-/* Header */
 .top {
   display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
   background: var(--panel); padding: 15px 22px; border-radius: 16px; border: 1px solid var(--line);
@@ -59,7 +56,6 @@ button { cursor: pointer; }
 }
 .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
-/* Tabs & Buttons */
 .tabs {
   display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px;
   background: var(--panel); padding: 8px; border-radius: 14px; border: 1px solid var(--line);
@@ -72,10 +68,8 @@ button { cursor: pointer; }
 }
 .btn:hover { background: var(--accent-soft); border-color: var(--accent); }
 .primary { background: linear-gradient(135deg, var(--accent), #2563eb); color: #fff !important; border: none; font-weight: 600; }
-.success-btn { background: var(--green); color: #fff !important; border: none; font-weight: 600; }
 .danger { background: var(--red); color: #fff !important; border: none; }
 
-/* Cards & Stats */
 .card {
   background: var(--panel); border: 1px solid var(--line); padding: 20px;
   border-radius: 16px; margin-bottom: 16px; box-shadow: var(--shadow);
@@ -91,8 +85,7 @@ button { cursor: pointer; }
 .stat { font-size: 26px; font-weight: 700; margin-top: 4px; }
 .muted { color: var(--muted); }
 
-/* Inputs & Password Eye */
-input, select {
+input {
   padding: 10px 13px; border: 1px solid var(--line); border-radius: 10px;
   background: var(--input-bg); color: var(--ink); width: 100%; margin: 4px 0 11px; outline: none;
 }
@@ -101,12 +94,11 @@ input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-so
 .pw-wrap input { padding-right: 42px; }
 .pw-toggle {
   position: absolute; right: 10px; top: 50%; transform: translateY(-58%);
-  background: transparent; border: none; color: var(--muted); padding: 4px;
+  background: transparent; border: none; color: var(--muted); padding: 4px; font-size: 16px;
 }
 #auth { max-width: 430px; margin: 30px auto; padding: 26px; }
 .form { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
 
-/* Tables */
 .tablewrap { overflow: auto; }
 table { width: 100%; border-collapse: collapse; min-width: 650px; }
 td, th { text-align: left; padding: 11px 10px; border-bottom: 1px solid var(--line); }
@@ -121,7 +113,6 @@ tr:hover td { background: var(--accent-soft); }
 .section { display: none; }
 .section.active { display: block; }
 
-/* Scanner & Invoice Modal */
 .modal {
   position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 999;
   display: flex; align-items: center; justify-content: center; padding: 15px;
@@ -130,9 +121,9 @@ tr:hover td { background: var(--accent-soft); }
   background: var(--panel); color: var(--ink); width: 100%; max-width: 650px;
   border-radius: 16px; padding: 22px; max-height: 90vh; overflow: auto;
 }
-.invoice-paper { background: #fff; color: #111; padding: 25px; border-radius: 10px; border: 1px solid #ddd; }
+.invoice-paper { background: #ffffff; color: #111827; padding: 25px; border-radius: 10px; border: 1px solid #ddd; }
 .invoice-paper table { min-width: 100%; }
-.invoice-paper th { background: #f3f4f6; color: #111; }
+.invoice-paper th { background: #f3f4f6; color: #111827; }
 
 @media print {
   body * { visibility: hidden; }
@@ -146,10 +137,10 @@ tr:hover td { background: var(--accent-soft); }
 <main class="wrap">
   <header class="top">
     <div class="brand">
-      <div class="brand-badge">SG</div>
+      <div class="brand-badge">SB</div>
       <div>
-        <h2 style="margin:0; font-size:21px;">Smart Gadget Gallery</h2>
-        <small class="muted" data-i18n="subtitle">Online POS, Stock & Profit Management</small>
+        <h2 style="margin:0; font-size:21px;">Smart Shop BD</h2>
+        <small class="muted" data-i18n="subtitle">অনলাইন POS, স্টক ও লাভ-ক্ষতি ম্যানেজমেন্ট</small>
       </div>
     </div>
     <div class="header-actions">
@@ -157,12 +148,10 @@ tr:hover td { background: var(--accent-soft); }
       <button type="button" class="btn" id="themeToggle">🌙 Dark</button>
       <div id="userbar" class="hidden row">
         <span id="useremail" style="font-weight:500;"></span>
-        <button class="btn danger" id="logout">Logout</button>
+        <button type="button" class="btn danger" id="logout">Logout</button>
       </div>
     </div>
   </header>
-
-  <div id="configNotice" class="msg hidden">প্রথমে config.js ফাইলে Supabase URL ও anon key বসান।</div>
 
   <section id="auth" class="card">
     <h3 style="text-align:center; font-size:22px;" data-i18n="loginTitle">🔐 অ্যাকাউন্ট লগইন</h3>
@@ -173,17 +162,17 @@ tr:hover td { background: var(--accent-soft); }
       <input id="password" type="password" autocomplete="current-password" placeholder="আপনার পাসওয়ার্ড দিন">
       <button type="button" class="pw-toggle" id="togglePw" title="পাসওয়ার্ড দেখুন / লুকান">👁️</button>
     </div>
-    <button class="btn primary" id="login" style="width:100%; padding:11px;" data-i18n="loginBtn">Login করুন</button>
+    <button type="button" class="btn primary" id="login" style="width:100%; padding:11px;" data-i18n="loginBtn">Login করুন</button>
     <div id="authMsg" class="msg hidden"></div>
   </section>
 
   <div id="app" class="hidden">
     <nav class="tabs">
-      <button class="btn primary" data-tab="dashboard" data-i18n="tabDash">📊 ড্যাশবোর্ড</button>
-      <button class="btn" data-tab="products" data-i18n="tabProd">📦 পণ্য ও স্টক</button>
-      <button class="btn" data-tab="sales" data-i18n="tabSale">🛒 নতুন বিক্রয়</button>
-      <button class="btn" data-tab="history" data-i18n="tabHist">🧾 বিক্রয় ও ইনভয়েস</button>
-      <button class="btn" data-tab="expenses" data-i18n="tabExp">💸 খরচ ও লাভ</button>
+      <button type="button" class="btn primary" data-tab="dashboard" data-i18n="tabDash">📊 ড্যাশবোর্ড</button>
+      <button type="button" class="btn" data-tab="products" data-i18n="tabProd">📦 পণ্য ও স্টক</button>
+      <button type="button" class="btn" data-tab="sales" data-i18n="tabSale">🛒 নতুন বিক্রয়</button>
+      <button type="button" class="btn" data-tab="history" data-i18n="tabHist">🧾 বিক্রয় ও ইনভয়েস</button>
+      <button type="button" class="btn" data-tab="expenses" data-i18n="tabExp">💸 খরচ ও লাভ</button>
     </nav>
 
     <section id="dashboard" class="section active">
@@ -203,7 +192,7 @@ tr:hover td { background: var(--accent-soft); }
     <section id="products" class="section">
       <div class="card">
         <div class="row" style="justify-content:space-between; margin-bottom:10px;">
-          <h3 style="margin:0;" data-i18n="addProdTitle">➕ নতুন পণ্য যোগ করুন</h3>
+          <h3 style="margin:0;">➕ নতুন পণ্য যোগ করুন</h3>
           <button type="button" class="btn" onclick="openScanner('psku')">📷 বারকোড স্ক্যান</button>
         </div>
         <form id="productForm">
@@ -213,3 +202,11 @@ tr:hover td { background: var(--accent-soft); }
             <input id="pwarranty" placeholder="ওয়ারেন্টি (যেমন: 6 Months)">
             <input id="pcost" type="number" min="0" step=".01" placeholder="ক্রয় মূল্য (৳)" required>
             <input id="pprice" type="number" min="0" step=".01" placeholder="বিক্রয় মূল্য (৳)" required>
+            <input id="pqty" type="number" min="0" step="1" placeholder="স্টক পরিমাণ" required>
+          </div>
+          <button type="submit" class="btn primary">পণ্য সংরক্ষণ</button>
+        </form>
+      </div>
+      <div class="card">
+        <input id="productSearch" placeholder="🔍 পণ্যের নাম বা বারকোড দিয়ে খুঁজুন...">
+        <div class="tablewrap">
