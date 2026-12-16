@@ -1,4 +1,3 @@
-
 ```javascript
 const client = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
 let state = { user: null, profile: null, products: [], sales: [], expenses: [], cart: [] };
@@ -41,9 +40,40 @@ $('togglePw').onclick = () => {
 
 // Language Toggle
 const dict = {
-  bn: { subtitle: 'অনলাইন POS, স্টক ও লাভ-ক্ষতি ম্যানেজমেন্ট', loginTitle: '🔐 অ্যাকাউন্ট লগইন', loginBtn: 'Login করুন', tabDash: '📊 ড্যাশবোর্ড', tabProd: '📦 পণ্য ও স্টক', tabSale: '🛒 নতুন বিক্রয়', tabHist: '🧾 বিক্রয় ও ইনভয়েস', tabExp: '💸 খরচ ও লাভ' },
-  en: { subtitle: 'Online POS, Stock & Profit Management', loginTitle: '🔐 Account Login', loginBtn: 'Sign In', tabDash: '📊 Dashboard', tabProd: '📦 Products & Stock', tabSale: '🛒 New Sale', tabHist: '🧾 Sales & Invoice', tabExp: '💸 Expenses & Profit' }
+  bn: {
+    subtitle: 'অনলাইন POS, স্টক ও লাভ-ক্ষতি ম্যানেজমেন্ট',
+    loginTitle: '🔐 অ্যাকাউন্ট লগইন',
+    loginBtn: 'Login করুন',
+    tabDash: '📊 ড্যাশবোর্ড',
+    tabProd: '📦 পণ্য ও স্টক',
+    tabSale: '🛒 নতুন বিক্রয়',
+    tabHist: '🧾 বিক্রয় ও ইনভয়েস',
+    tabExp: '💸 খরচ ও লাভ',
+    totProd: 'মোট পণ্য',
+    totStock: 'স্টকে ইউনিট',
+    totSale: 'মোট বিক্রয়',
+    netProfit: 'নিট লাভ (লাভ - খরচ)',
+    totDue: 'মোট বাকি',
+    lowStockTitle: '⚠️ কম স্টক সতর্কতা (৫টির নিচে)'
+  },
+  en: {
+    subtitle: 'Online POS, Stock & Profit Management',
+    loginTitle: '🔐 Account Login',
+    loginBtn: 'Sign In',
+    tabDash: '📊 Dashboard',
+    tabProd: '📦 Products & Stock',
+    tabSale: '🛒 New Sale',
+    tabHist: '🧾 Sales & Invoice',
+    tabExp: '💸 Expenses & Profit',
+    totProd: 'Total Products',
+    totStock: 'Units in Stock',
+    totSale: 'Total Sales',
+    netProfit: 'Net Profit (Profit - Expense)',
+    totDue: 'Total Due',
+    lowStockTitle: '⚠️ Low Stock Alert (Below 5)'
+  }
 };
+
 function applyLang() {
   document.querySelectorAll('[data-i18n]').forEach(el => {
     const key = el.getAttribute('data-i18n');
@@ -72,7 +102,10 @@ document.querySelectorAll('[data-tab]').forEach(btn => {
 $('login').onclick = async () => {
   const email = $('email').value.trim();
   const password = $('password').value;
+  if (!email || !password) return showMsg($('authMsg'), 'ইমেইল এবং পাসওয়ার্ড দিন!', true);
+  $('login').textContent = 'লগইন হচ্ছে...';
   const { error } = await client.auth.signInWithPassword({ email, password });
+  $('login').textContent = currentLang === 'bn' ? 'Login করুন' : 'Sign In';
   if (error) return showMsg($('authMsg'), error.message, true);
   init();
 };
@@ -115,7 +148,6 @@ async function loadAll() {
 }
 
 function renderAll() {
-  // Stats & Profit Calculation
   const totalStock = state.products.reduce((a, b) => a + Number(b.stock || 0), 0);
   const totalSales = state.sales.reduce((a, b) => a + Number(b.total || 0), 0);
   const totalDue = state.sales.reduce((a, b) => a + Math.max(0, Number(b.total || 0) - Number(b.paid || 0)), 0);
@@ -136,7 +168,6 @@ function renderAll() {
   $('statDue').textContent = fmt(totalDue);
   $('statProfit').textContent = fmt(netProfit);
 
-  // Low Stock
   const low = state.products.filter(p => Number(p.stock) < 5);
   $('lowStock').innerHTML = low.length
     ? low.map(p => `<div style="padding:6px 0; border-bottom:1px solid var(--line);">⚠️ <b>${p.name}</b> — বাকি আছে মাত্র <span style="color:var(--red); font-weight:700;">${p.stock}</span> পিস</div>`).join('')
@@ -184,7 +215,7 @@ function renderProducts() {
       <td>${fmt(p.cost_price)}</td>
       <td>${fmt(p.sell_price)}</td>
       <td><b>${p.stock}</b></td>
-      <td><button class="btn danger" style="padding:4px 9px;" onclick="delProduct('${p.id}')">মুছুন</button></td>
+      <td><button type="button" class="btn danger" style="padding:4px 9px;" onclick="delProduct('${p.id}')">মুছুন</button></td>
     </tr>`;
   }).join('');
 }
@@ -203,14 +234,14 @@ function renderSaleProducts() {
   $('saleProducts').innerHTML = list.slice(0, 15).map(p => `
     <div class="row" style="justify-content:space-between; padding:8px; border-bottom:1px solid var(--line);">
       <div><b>${p.name}</b> <small class="muted">(${p.sku || 'No SKU'}) • স্টক: ${p.stock}</small><br><span style="color:var(--green); font-weight:600;">${fmt(p.sell_price)}</span></div>
-      <button class="btn primary" style="padding:5px 12px;" onclick="addToCart('${p.id}')">+ যোগ</button>
+      <button type="button" class="btn primary" style="padding:5px 12px;" onclick="addToCart('${p.id}')">+ যোগ</button>
     </div>
   `).join('') || '<p class="muted">কোনো পণ্য পাওয়া যায়নি</p>';
 }
 $('saleSearch').oninput = () => {
   const val = $('saleSearch').value.trim();
-  const exact = state.products.find(p => p.stock > 0 && p.sku && p.sku.toLowerCase().includes(val.toLowerCase()) && val.length >= 4);
-  if (exact && val.split(' ')[0] === exact.sku.split(' ')[0]) {
+  const exact = state.products.find(p => p.stock > 0 && p.sku && p.sku.split(' ')[0].toLowerCase() === val.toLowerCase() && val.length >= 4);
+  if (exact) {
     addToCart(exact.id);
     $('saleSearch').value = '';
   }
@@ -238,19 +269,3 @@ function renderCart() {
   let total = 0;
   $('cart').innerHTML = state.cart.map((c, i) => {
     total += c.price * c.qty;
-    return `<div class="row" style="justify-content:space-between; padding:6px 0; border-bottom:1px solid var(--line);">
-      <div><b>${c.name}</b><br><small>${fmt(c.price)} × ${c.qty}</small></div>
-      <div class="row">
-        <button class="btn" style="padding:2px 8px;" onclick="changeQty(${i},-1)">-</button>
-        <b>${c.qty}</b>
-        <button class="btn" style="padding:2px 8px;" onclick="changeQty(${i},1)">+</button>
-      </div>
-    </div>`;
-  }).join('');
-  $('saleTotal').textContent = 'সর্বমোট: ' + fmt(total);
-  $('paid').value = total;
-}
-
-window.changeQty = (i, d) => {
-  const item = state.cart[i];
-  const prod = state.products.find(p => p.id === item.id);
